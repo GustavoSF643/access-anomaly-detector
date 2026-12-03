@@ -1,0 +1,45 @@
+# CI da semana 1–2: typecheck, ESLint, Prettier, testes e cobertura.
+# Semgrep CE e npm audit ficam para as semanas 4–6. Sem deploy.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: typecheck, lint, formato, testes e cobertura
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Recupera o código da mudança
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Node 24 (Krypton), LTS conferido em 2026-12-03 em nodejs.org.
+      # O LTS mais recente no mesmo dia é o 26 (Lithium); 22 (Jod) também é LTS.
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: ESLint
+        run: npm run lint
+
+      - name: Prettier
+        run: npm run format:check
+
+      - name: Testes e cobertura
+        run: npm run test:coverage

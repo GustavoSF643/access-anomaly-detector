@@ -62,7 +62,10 @@ describe("volume_incomum", () => {
       now: () => new Date("2026-12-01T10:15:00-03:00"),
     });
     const events = resourceIds(1, 50).map((id, index) =>
-      confidential(id, `2026-12-01T10:00:${String(index).padStart(2, "0")}-03:00`),
+      confidential(
+        id,
+        `2026-12-01T10:00:${String(index).padStart(2, "0")}-03:00`,
+      ),
     );
 
     const result = ingestMany(detector, events);
@@ -236,17 +239,23 @@ describe("supressão de 15 minutos", () => {
 
     const at1020 = ingestMany(
       detector,
-      resourceIds(52, 102).map((id) => confidential(id, "2026-12-01T10:20:00-03:00")),
+      resourceIds(52, 102).map((id) =>
+        confidential(id, "2026-12-01T10:20:00-03:00"),
+      ),
     );
     expect(alertsOf(at1020, VOLUME_RULE)).toHaveLength(0);
 
     const at102959 = ingestMany(
       detector,
-      resourceIds(103, 153).map((id) => confidential(id, "2026-12-01T10:29:59-03:00")),
+      resourceIds(103, 153).map((id) =>
+        confidential(id, "2026-12-01T10:29:59-03:00"),
+      ),
     );
     expect(alertsOf(at102959, VOLUME_RULE)).toHaveLength(0);
 
-    const at103001 = detector.ingest(confidential("DOC-TEST-154", "2026-12-01T10:30:01-03:00"));
+    const at103001 = detector.ingest(
+      confidential("DOC-TEST-154", "2026-12-01T10:30:01-03:00"),
+    );
     expect(alertsOf(at103001, VOLUME_RULE)).toHaveLength(1);
   });
 

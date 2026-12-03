@@ -5,7 +5,12 @@ export const VOLUME_LIMIT = 50;
 export const WINDOW_MS = 15 * 60 * 1000;
 export const TIME_ZONE = "America/Sao_Paulo";
 
-const CLASSIFICATIONS = ["Confidencial", "Restrito", "Interno", "Público"] as const;
+const CLASSIFICATIONS = [
+  "Confidencial",
+  "Restrito",
+  "Interno",
+  "Público",
+] as const;
 const MAX_AHEAD_MS = 5 * 60 * 1000;
 const MAX_DELAY_MS = 24 * 60 * 60 * 1000;
 
@@ -59,14 +64,20 @@ function parseEvent(input: unknown, nowMs: number): ParseOk | ParseFail {
   if (typeof value.account !== "string" || value.account.trim() === "") {
     return { ok: false, reason: "conta_obrigatoria" };
   }
-  if (typeof value.occurredAt !== "string" || !isoWithOffset.test(value.occurredAt)) {
+  if (
+    typeof value.occurredAt !== "string" ||
+    !isoWithOffset.test(value.occurredAt)
+  ) {
     return { ok: false, reason: "horario_invalido" };
   }
   const occurredAtMs = Date.parse(value.occurredAt);
   if (Number.isNaN(occurredAtMs)) {
     return { ok: false, reason: "horario_invalido" };
   }
-  if (occurredAtMs - nowMs > MAX_AHEAD_MS || nowMs - occurredAtMs > MAX_DELAY_MS) {
+  if (
+    occurredAtMs - nowMs > MAX_AHEAD_MS ||
+    nowMs - occurredAtMs > MAX_DELAY_MS
+  ) {
     return { ok: false, reason: "horario_fora_da_tolerancia" };
   }
   if (
@@ -103,7 +114,8 @@ function zonedHms(ms: number): { weekday: string; hms: number } {
     second: "2-digit",
     hourCycle: "h23",
   }).formatToParts(new Date(ms));
-  const get = (type: string) => parts.find((part) => part.type === type)?.value ?? "";
+  const get = (type: string) =>
+    parts.find((part) => part.type === type)?.value ?? "";
   const hour = Number(get("hour"));
   const minute = Number(get("minute"));
   const second = Number(get("second"));
@@ -120,11 +132,16 @@ export function isAtypicalHour(occurredAtMs: number): boolean {
   return !(businessDay && inWindow);
 }
 
-function suppressed(lastAlertMs: number | undefined, occurredAtMs: number): boolean {
+function suppressed(
+  lastAlertMs: number | undefined,
+  occurredAtMs: number,
+): boolean {
   return lastAlertMs !== undefined && occurredAtMs <= lastAlertMs + WINDOW_MS;
 }
 
-function alertBase(event: DownloadEvent & { occurredAtMs: number }): Pick<Alert, "account" | "occurredAt"> {
+function alertBase(
+  event: DownloadEvent & { occurredAtMs: number },
+): Pick<Alert, "account" | "occurredAt"> {
   return { account: event.account, occurredAt: event.occurredAt };
 }
 
